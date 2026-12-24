@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Realtime Chat Test - Detailed</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #ff6600;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+    .status.connected {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status.disconnected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    button {
+      background: #ff6600;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #e65c00;
+    }
+    .log {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+    .message {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 4px;
+      background: #e3f2fd;
+    }
+    .input-group {
+      margin: 10px 0;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+    .info {
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="info">
+    <h3>🧪 Real-Time Chat Test Tool</h3>
+    <p><strong>Instructions:</strong></p>
+    <ol>
+      <li>Enter your conversation ID (from browser console when you open chat)</li>
+      <li>Click "Connect" to establish real-time subscription</li>
+      <li>Send messages from your app and watch them appear here in real-time</li>
+      <li>Monitor the logs to see connection status and message events</li>
+    </ol>
+  </div>
+
+  <div class="container">
+    <!-- Left Panel: Connection & Config -->
+    <div class="panel">
+      <h2>🔧 Configuration</h2>
+      
+      <div class="input-group">
+        <label>Supabase URL:</label>
+        <input type="text" id="supabaseUrl" value="https://lizjjvllkhznmirhloji.supabase.co">
+      </div>
+      
+      <div class="input-group">
+        <label>Supabase Anon Key:</label>
+        <textarea id="supabaseKey" rows="3" placeholder="Paste your anon key from .env.local"></textarea>
+      </div>
+      
+      <div class="input-group">
+        <label>Conversation ID:</label>
+        <input type="text" id="conversationId" placeholder="Enter conversation ID from your chat">
+      </div>
+      
+      <button onclick="connect()">🔌 Connect</button>
+      <button onclick="disconnect()">❌ Disconnect</button>
+      <button onclick="clearLogs()">🗑️ Clear Logs</button>
+      
+      <div id="status" class="status disconnected">
+        ⚫ Not Connected
+      </div>
+      
+      <h3>📊 Statistics</h3>
+      <div>Messages Received: <strong id="msgCount">0</strong></div>
+      <div>Last Message: <strong id="lastMsg">-</strong></div>
+    </div>
+
+    <!-- Right Panel: Messages & Logs -->
+    <div class="panel">
+      <h2>📨 Real-Time Messages</h2>
+      <div id="messages"></div>
+      
+      <h3>📋 Connection Logs</h3>
+      <div id="log" class="log">Waiting to connect...</div>
+    </div>
+  </div>
+
+  <script>
+    let supabase = null;
+    let channel = null;
+    let messageCount = 0;
+
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : '📝';
+      logEl.textContent += `[${time}] ${prefix} ${message}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateStatus(connected, message) {
+      const statusEl = document.getElementById('status');
+      statusEl.className = 'status ' + (connected ? 'connected' : 'disconnected');
+      statusEl.textContent = (connected ? '🟢 ' : '⚫ ') + message;
+    }
+
+    function clearLogs() {
+      document.getElementById('log').textContent = '';
+      document.getElementById('messages').textContent = '';
+      messageCount = 0;
+      document.getElementById('msgCount').textContent = '0';
+      log('Logs cleared');
+    }
+
+    function connect() {
+      const url = document.getElementById('supabaseUrl').value;
+      const key = document.getElementById('supabaseKey').value;
+      const conversationId = document.getElementById('conversationId').value;
+
+      if (!url || !key || !conversationId) {
+        alert('Please fill in all fields!');
+        return;
+      }
+
+      log('Initializing Supabase client...');
+      
+      try {
+        supabase = window.supabase.createClient(url, key);
+        log('Supabase client created', 'success');
+      } catch (error) {
+        log('Error creating client: ' + error.message, 'error');
+        return;
+      }
+
+      log(`Setting up subscription for conversation: ${conversationId}`);
+      
+      // Disconnect existing channel if any
+      if (channel) {
+        log('Removing old channel...');
+        supabase.removeChannel(channel);
+      }
+
+      channel = supabase
+        .channel(`test-chat:${conversationId}`, {
+          config: {
+            broadcast: { self: false }
+          }
+        })
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'chat_messages',
+            filter: `conversation_id=eq.${conversationId}`
+          },
+          (payload) => {
+            log('📨 MESSAGE RECEIVED!', 'success');
+            log('Payload: ' + JSON.stringify(payload.new, null, 2));
+            
+            const msg = payload.new;
+            messageCount++;
+            document.getElementById('msgCount').textContent = messageCount;
+            document.getElementById('lastMsg').textContent = new Date().toLocaleTimeString();
+            
+            // Display message
+            const messagesEl = document.getElementById('messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            msgDiv.innerHTML = `
+              <strong>${msg.sender_type}:</strong> ${msg.message}<br>
+              <small>${new Date(msg.created_at).toLocaleTimeString()}</small>
+            `;
+            messagesEl.appendChild(msgDiv);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+          }
+        )
+        .subscribe((status) => {
+          log(`Subscription status: ${status}`);
+          
+          if (status === 'SUBSCRIBED') {
+            updateStatus(true, 'Connected & Subscribed');
+            log('✅✅✅ REAL-TIME CONNECTED!', 'success');
+            log('Now send a message from your app and watch it appear here!');
+          } else if (status === 'CLOSED') {
+            updateStatus(false, 'Connection Closed');
+            log('Connection closed', 'error');
+          } else if (status === 'CHANNEL_ERROR') {
+            updateStatus(false, 'Connection Error');
+            log('Channel error!', 'error');
+          } else {
+            updateStatus(false, `Status: ${status}`);
+          }
+        });
+      
+      log('Subscription configured, waiting for SUBSCRIBED status...');
+    }
+
+    function disconnect() {
+      if (channel && supabase) {
+        log('Disconnecting...');
+        supabase.removeChannel(channel);
+        channel = null;
+        updateStatus(false, 'Disconnected');
+        log('Disconnected', 'success');
+      }
+    }
+
+    // Instructions
+    log('=== HOW TO USE THIS TEST TOOL ===');
+    log('1. Get your NEXT_PUBLIC_SUPABASE_ANON_KEY from .env.local');
+    log('2. Paste it in the "Supabase Anon Key" field above');
+    log('3. Open your app, start a chat');
+    log('4. In browser console, look for: "Conversation loaded, setting up chat: [ID]"');
+    log('5. Copy that ID and paste it in "Conversation ID" field above');
+    log('6. Click "Connect" button');
+    log('7. Wait for "SUBSCRIBED" status');
+    log('8. Send a message from your app');
+    log('9. Watch it appear here in real-time!');
+    log('===============================');
+  </script>
+</body>
+</html>

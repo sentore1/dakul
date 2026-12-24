@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Chat Realtime</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .log { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Chat Realtime Test</h1>
+    
+    <div>
+        <h3>Step 1: Check Connection</h3>
+        <button onclick="testConnection()">Test Connection</button>
+        <div id="connectionLog"></div>
+    </div>
+
+    <div>
+        <h3>Step 2: Subscribe to Messages</h3>
+        <input type="text" id="conversationId" placeholder="Enter conversation ID" style="width: 300px;">
+        <button onclick="subscribeToMessages()">Subscribe</button>
+        <div id="subscribeLog"></div>
+    </div>
+
+    <div>
+        <h3>Step 3: Send Test Message</h3>
+        <input type="text" id="testMessage" placeholder="Test message" style="width: 300px;">
+        <button onclick="sendTestMessage()">Send</button>
+        <div id="messageLog"></div>
+    </div>
+
+    <div>
+        <h3>Received Messages:</h3>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://lizjjvllkhznmirhloji.supabase.co'
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpempqdmxsa2h6bm1pcmhsb2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMzA5MDEsImV4cCI6MjExMjYwNjkwMX0.FFZL541P7MLdqtBo0qOmBL__7VxaqPmAG4B2oNhC1II'
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        let channel = null
+
+        function log(elementId, message, isSuccess = true) {
+            const div = document.getElementById(elementId)
+            const logDiv = document.createElement('div')
+            logDiv.className = 'log ' + (isSuccess ? 'success' : 'error')
+            logDiv.textContent = new Date().toLocaleTimeString() + ': ' + message
+            div.appendChild(logDiv)
+        }
+
+        async function testConnection() {
+            log('connectionLog', 'Testing connection...', true)
+            try {
+                const { data, error } = await supabase.from('chat_conversations').select('count').limit(1)
+                if (error) {
+                    log('connectionLog', '❌ Error: ' + error.message, false)
+                } else {
+                    log('connectionLog', '✅ Connected successfully!', true)
+                }
+            } catch (err) {
+                log('connectionLog', '❌ Exception: ' + err.message, false)
+            }
+        }
+
+        function subscribeToMessages() {
+            const conversationId = document.getElementById('conversationId').value
+            if (!conversationId) {
+                log('subscribeLog', '❌ Please enter conversation ID', false)
+                return
+            }
+
+            log('subscribeLog', 'Subscribing to conversation: ' + conversationId, true)
+
+            if (channel) {
+                supabase.removeChannel(channel)
+            }
+
+            channel = supabase
+                .channel(`test-chat:${conversationId}`)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'chat_messages',
+                        filter: `conversation_id=eq.${conversationId}`
+                    },
+                    (payload) => {
+                        log('subscribeLog', '📨 New message received!', true)
+                        const msgDiv = document.createElement('div')
+                        msgDiv.className = 'log success'
+                        msgDiv.textContent = `${payload.new.sender_name}: ${payload.new.message}`
+                        document.getElementById('messages').appendChild(msgDiv)
+                    }
+                )
+                .subscribe((status) => {
+                    log('subscribeLog', 'Subscription status: ' + status, status === 'SUBSCRIBED')
+                })
+        }
+
+        async function sendTestMessage() {
+            const conversationId = document.getElementById('conversationId').value
+            const message = document.getElementById('testMessage').value
+
+            if (!conversationId || !message) {
+                log('messageLog', '❌ Please fill conversation ID and message', false)
+                return
+            }
+
+            log('messageLog', 'Sending message...', true)
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'send_message',
+                        conversationId: conversationId,
+                        message: message,
+                        senderType: 'admin',
+                        senderName: 'Test Admin'
+                    })
+                })
+
+                const result = await response.json()
+                if (result.success) {
+                    log('messageLog', '✅ Message sent successfully!', true)
+                    document.getElementById('testMessage').value = ''
+                } else {
+                    log('messageLog', '❌ Error: ' + result.error, false)
+                }
+            } catch (err) {
+                log('messageLog', '❌ Exception: ' + err.message, false)
+            }
+        }
+    </script>
+</body>
+</html>
