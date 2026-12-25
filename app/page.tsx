@@ -15,6 +15,7 @@ import SpecialistCallout from '../components/SpecialistCallout'
 import TrustedAdvice from '../components/TrustedAdvice'
 import StoreFooter from '../components/StoreFooter'
 import WhatsAppChat from '../components/WhatsAppChat'
+import AskAliceButton from '../components/AskAliceButton'
 import { supabase } from '../lib/supabase'
 import { formatPrice, formatPriceShort } from '../lib/currency'
 
@@ -161,6 +162,7 @@ export default function Home() {
         cartCount={cartCount}
       />
       <WhatsAppChat />
+      <AskAliceButton />
       
       <main className="flex-1 w-full">
         {/* Editorial Hero Section - Always Visible */}

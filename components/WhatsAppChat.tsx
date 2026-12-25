@@ -6,7 +6,7 @@ import { Send } from 'lucide-react'
 export default function WhatsAppChat() {
   const [isOpen, setIsOpen] = useState(false)
   const [message, setMessage] = useState('')
-  const phoneNumber = '+250783668852'
+  const phoneNumber = '+250787060823'
 
   const handleSend = () => {
     if (!message.trim()) return

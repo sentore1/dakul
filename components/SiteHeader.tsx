@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Search, ShoppingBag, User, ChevronDown, Sparkles } from 'lucide-react'
+import AliceChat from './AliceChat'
 
 interface SiteHeaderProps {
   searchTerm?: string
@@ -27,6 +29,7 @@ export default function SiteHeader({
 }: SiteHeaderProps) {
   const [localCartCount, setLocalCartCount] = useState(cartCount)
   const [showAccountMenu, setShowAccountMenu] = useState(false)
+  const [showAliceChat, setShowAliceChat] = useState(false)
 
   useEffect(() => {
     setLocalCartCount(cartCount)
@@ -49,32 +52,32 @@ export default function SiteHeader({
     // Search handled by parent
   }
 
-  const handleAskLucy = () => {
-    alert('Ask Lucy AI Assistant - Connect with a licensed skincare specialist for personalized product recommendations.')
+  const handleAskAlice = () => {
+    setShowAliceChat(true)
   }
 
   return (
-    <header className="w-full bg-white sticky top-0 z-40 shadow-sm">
+    <>
+      <AliceChat isOpen={showAliceChat} onClose={() => setShowAliceChat(false)} />
+      
+      <header className="w-full bg-white sticky top-0 z-40 shadow-sm">
       {/* Top Utility Bar */}
       <div className="w-full px-4 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4 border-b border-[#edf0f5]">
         {/* Logo: Serif Brand Name + Emblem */}
-        <Link href="/" className="flex items-start shrink-0 group select-none" aria-label={`${siteName} Home`}>
-          <span className="font-serif text-[26px] sm:text-[30px] font-medium tracking-tight text-[#123926] leading-none">
-            {siteName}
-          </span>
-          {/* 6-Petal Green Flower Mark */}
-          <svg className="w-5 h-5 text-[#123926] ml-0.5 -mt-0.5 shrink-0 transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <ellipse cx="12" cy="5.2" rx="2.3" ry="4.4" />
-            <ellipse cx="12" cy="18.8" rx="2.3" ry="4.4" />
-            <ellipse cx="12" cy="5.2" rx="2.3" ry="4.4" transform="rotate(60 12 12)" />
-            <ellipse cx="12" cy="18.8" rx="2.3" ry="4.4" transform="rotate(60 12 12)" />
-            <ellipse cx="12" cy="5.2" rx="2.3" ry="4.4" transform="rotate(120 12 12)" />
-            <ellipse cx="12" cy="18.8" rx="2.3" ry="4.4" transform="rotate(120 12 12)" />
-          </svg>
+        {/* Logo */}
+        <Link href="/" className="flex items-center shrink-0 group select-none" aria-label={`${siteName} Home`}>
+          <Image
+            src="/logo.png"
+            alt={siteName}
+            width={240}
+            height={70}
+            className="h-16 w-auto"
+            priority
+          />
         </Link>
 
         {/* Search Bar: 4px Border Radius Input + Solid Navy Button */}
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-[680px] mx-2 lg:mx-6">
+        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-[800px] mx-2 lg:mx-6">
           <div className="flex w-full">
             <input
               type="text"
@@ -95,14 +98,14 @@ export default function SiteHeader({
 
         {/* Right Actions: Ask Lucy Pill + My Account + Cart */}
         <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-          {/* Ask Lucy Pill Button */}
+          {/* Ask Alice Button */}
           <button
             type="button"
-            onClick={handleAskLucy}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 bg-white hover:bg-[#f7f8fa] border border-[#d5dbe6] rounded-full text-[13px] font-bold text-[#123926] shadow-[0_1px_2px_rgba(18,57,38,0.04)] transition-all"
+            onClick={handleAskAlice}
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 bg-white hover:bg-[#f7f8fa] border border-[#d5dbe6] rounded-[4px] text-[13px] font-bold text-[#123926] shadow-[0_1px_2px_rgba(18,57,38,0.04)] transition-all"
           >
-            <Sparkles className="w-4 h-4 text-[#e5a93c] shrink-0" />
-            <span>Ask Lucy</span>
+            <Sparkles className="w-4 h-4 text-purple-600 shrink-0" />
+            <span>Ask Alice</span>
           </button>
 
           {/* My Account Dropdown */}
@@ -193,27 +196,33 @@ export default function SiteHeader({
         <div className="flex items-center justify-center gap-x-6 lg:gap-x-8 whitespace-nowrap font-medium tracking-[0.01em] min-w-max mx-auto">
           <span className="inline-flex items-center gap-2">
             <svg className="w-4 h-4 opacity-90" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path d="M12 2l2.4 4.8L20 8l-4 3.9.9 5.5L12 14.8 7.1 17.4 8 11.9 4 8l5.6-1.2L12 2z" />
+              <path d="M19.5 12c0 4.142-3.358 7.5-7.5 7.5S4.5 16.142 4.5 12 7.858 4.5 12 4.5s7.5 3.358 7.5 7.5z" />
+              <path d="M12 8v4l2.5 2.5" />
+              <path d="M9 3.5C9 2.672 9.672 2 10.5 2h3c.828 0 1.5.672 1.5 1.5" />
+              <path d="M12 19.5V22" />
             </svg>
             Dermatologist Owned
           </span>
           <span className="inline-flex items-center gap-2">
             <svg className="w-4 h-4 opacity-90" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              <path d="M3 12h18M3 12l4-4m-4 4l4 4" />
+              <path d="M21 12l-4-4m4 4l-4 4" />
+              <rect x="7" y="6" width="10" height="12" rx="1" />
             </svg>
             Free Rwanda Shipping Over 300k RWF
           </span>
           <span className="inline-flex items-center gap-2">
             <svg className="w-4 h-4 opacity-90" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3m-2 9h6a2 2 0 002-2v-5a2 2 0 00-.59-1.41l-2-2A2 2 0 0018 7h-3v10z" />
-              <circle cx="7" cy="17" r="2" />
-              <circle cx="17" cy="17" r="2" />
+              <rect x="1" y="3" width="15" height="13" rx="1" />
+              <path d="M16 8h4l3 5v3h-7V8z" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
             </svg>
             2-3 Day Delivery, Most Orders
           </span>
           <span className="inline-flex items-center gap-2">
             <svg className="w-4 h-4 opacity-90" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
             </svg>
             Rewards Program
           </span>
@@ -232,5 +241,6 @@ export default function SiteHeader({
         </div>
       </div>
     </header>
+    </>
   )
 }

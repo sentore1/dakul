@@ -1,11 +1,11 @@
-export const formatPrice = (price: number, currency: string = 'USD') => {
+export const formatPrice = (price: number, currency: string = 'RWF') => {
   if (currency === 'USD') {
     return `$${price.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
   }
   return `${price.toLocaleString()} RWF`
 }
 
-export const formatPriceShort = (price: number, currency: string = 'USD') => {
+export const formatPriceShort = (price: number, currency: string = 'RWF') => {
   if (currency === 'USD') {
     return `$${price.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
   }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Heart } from 'lucide-react'
 import { formatPrice } from '../lib/currency'
 import SimpleProductImage from './SimpleProductImage'
 
@@ -21,11 +22,17 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [loading, setLoading] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
   const router = useRouter()
 
   const handleClick = () => {
     setLoading(true)
     router.push(`/products/${product.slug || product.id}`)
+  }
+
+  const handleSaveClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setIsSaved(!isSaved)
   }
 
   return (
@@ -46,6 +53,22 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.name}
             className="group-hover:scale-105 transition-transform duration-500 ease-out"
           />
+          
+          {/* Staff Favorite Badge - Top Left */}
+          <div className="absolute top-3 left-3 bg-purple-600 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md">
+            Staff Favorite
+          </div>
+          
+          {/* Save/Heart Icon - Top Right */}
+          <button
+            onClick={handleSaveClick}
+            className="absolute top-3 right-3 w-9 h-9 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-all duration-200 shadow-md"
+            aria-label={isSaved ? "Remove from saved" : "Save product"}
+          >
+            <Heart 
+              className={`w-5 h-5 transition-colors ${isSaved ? 'text-red-500 fill-red-500' : 'text-gray-700'}`}
+            />
+          </button>
         </div>
 
         {/* Product Info - Minimal & Clean */}

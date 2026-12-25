@@ -6,7 +6,7 @@ const newProducts = [
     name: 'Vitamin C Brightening Serum',
     brand: 'SkinCeuticals',
     price: 169.00,
-    image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop',
+    image: '/cosmeticdakul.jpg',
     badge: 'NEW'
   },
   {
@@ -14,7 +14,7 @@ const newProducts = [
     name: 'Hydrating B5 Gel',
     brand: 'SkinCeuticals',
     price: 89.00,
-    image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&h=400&fit=crop',
+    image: '/dakulcosmetics.jpg',
     badge: 'NEW'
   },
   {
@@ -22,7 +22,7 @@ const newProducts = [
     name: 'Retinol Complex Night Cream',
     brand: 'PCA SKIN',
     price: 112.00,
-    image: 'https://images.unsplash.com/photo-1571875257727-256c39da42af?w=400&h=400&fit=crop',
+    image: '/pexels-anfel-lanane-2356529-33362027.jpg',
     badge: 'NEW'
   },
   {
@@ -30,7 +30,7 @@ const newProducts = [
     name: 'Peptide Renewal Serum',
     brand: 'Alastin',
     price: 195.00,
-    image: 'https://images.unsplash.com/photo-1620916297182-cc5f1e9c0b79?w=400&h=400&fit=crop',
+    image: '/fw.jpeg',
     badge: 'NEW'
   }
 ];

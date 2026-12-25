@@ -41,13 +41,13 @@ export default function TwoColumnPromos() {
               {/* Left: Text Content */}
               <div className="relative z-10 p-8 md:p-12 flex flex-col justify-center">
                 <h3 className="text-3xl md:text-4xl font-serif text-[#123926] mb-4">
-                  Save on SkinMedica®<br />Best Sellers
+                  Glow Up With<br />Premium Cosmetics
                 </h3>
                 <p className="text-gray-700 mb-6 max-w-md">
-                  Discover physician-strength formulas trusted by dermatologists worldwide. Limited time offers.
+                  From foundations to bold lip colors — enhance your natural beauty every day.
                 </p>
                 <button className="px-6 py-3 bg-[#123926] text-white rounded hover:bg-[#1a4d33] transition-colors w-fit">
-                  Shop SkinMedica
+                  Shop Cosmetics
                 </button>
               </div>
               

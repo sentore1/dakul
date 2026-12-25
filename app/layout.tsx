@@ -76,7 +76,6 @@ export default function RootLayout({
         style={{ fontFamily: 'var(--font-inter), sans-serif' }}
       >
         <AnalyticsTracker />
-        <NavbarWrapper />
         {children}
         <Footer />
       </body>
